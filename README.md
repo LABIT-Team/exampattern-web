@@ -1,81 +1,136 @@
-# exampattern-web 
-ExamPattern AI: Assessment Intelligence
-ExamPattern AI is a web-based AI system that analyzes previous examination papers. It finds recurring topics, question patterns, and frequently examined concepts, and shows how well each course topic is covered across the years.
-Project status: System Analysis phase (capstone project, group of six).
-Why this project
-Students often prepare for exams without knowing which topics are examined most. Instructors find it hard to check whether an exam covers the syllabus in a balanced way. ExamPattern AI turns a collection of past papers into clear, topic-level information for both groups.
-Main features
-PDF exam paper upload (text-based PDFs and scanned papers).
-Question extraction from the uploaded PDF, with OCR for scanned pages.
-AI-based topic classification of every question against the course syllabus.
-Identification of frequently examined concepts.
-Topic coverage analysis compared with the syllabus.
-Historical trend-based prediction of topic coverage.
-Uploads are processed in the background. The system returns a job ID and a status right away, and the user can check progress later.
-Users and permissions
-Role
-Group
-What they can do
-Student
-Student / Tutor
-Upload papers, check the status of their own uploads, view concepts, coverage, and trends
-Tutor / Study Group
-Student / Tutor
-Same as Student
-Instructor
-Instructor / Admin
-Everything above, plus manage the syllabus, review and approve papers, and check all uploads
-Administrator
-Instructor / Admin
-Same as Instructor
-Background Worker
-System
-Runs the queued jobs: question extraction (with OCR) and topic classification
-Use cases
-ID
-Use case
-Who
-UC-01
-Upload Exam Paper (returns a job ID and status, not instant results)
-All users
-UC-02
-Extract Questions from PDF (accepts OCR scans)
-Background Worker
-UC-03
-Classify Questions by Topic
-Background Worker
-UC-04
-View Frequently Examined Concepts
-All users
-UC-05
-Analyze Topic Coverage
-All users
-UC-06
-View Trends
-All users
-UC-07
-Manage Syllabus
-Instructor / Admin
-UC-08
-Check Status
-All users (students and tutors see only their own uploads)
-UC-09
-Review / Approve
-Instructor / Admin
-How it works
-A user uploads a PDF (UC-01). The system queues a job and returns a job ID with the status Queued.
-The background worker extracts the questions, running OCR on scanned pages (UC-02).
-The AI model classifies each question into a syllabus topic (UC-03).
-An Instructor or Administrator reviews the result and approves or rejects the paper (UC-09). Papers uploaded by staff are approved automatically.
-Approved papers feed the concept, coverage, and trend views (UC-04 to UC-06).
-At any time the user can follow the progress with the job ID (UC-08).
-Statuses
-Processing status: Queued, Processing, Completed, Failed
-Review status: Pending Review, Approved, Rejected
-Documentation
-The System Analysis deliverable for this part is in docs/:
-ExamPattern_AI_Use_Case_Diagram_and_Descriptions.pdf has the use case diagram and the detailed description of each use case (preconditions, main flow, alternative flows, postconditions).
-<details> <summary>Use case diagram source (PlantUML)</summary>
+# ExamPattern AI
+
+**Assessment intelligence for students and instructors.**
+
+ExamPattern AI analyzes past examination papers to show recurring topics,
+question patterns, and syllabus coverage across years. It reports historical
+trends; it does **not** predict future exam questions.
+
+> **Project status:** System Analysis phase for a six-person capstone project.
+
+## Frontend
+
+This repository contains the React frontend. The backend and AI are developed
+in the [Exam-Pattern repository](https://github.com/LABIT-Team/Exam-Pattern).
+
+### Getting started
+
+Install Git, Node.js (current LTS), and npm. Then run:
+
+```bash
+npm install
+npm run dev
+```
+
+Open the local address printed in the terminal.
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the local development server |
+| `npm run build` | Build the production app |
+| `npm run preview` | Preview the production build |
+| `npm run lint` | Check the code with Oxlint |
+
+The app currently uses the React and Vite starter. Product screens and API
+integration are still to be built.
+
+### Frontend structure
+
+Features are organized by role and shared responsibility:
+
+```text
+src/
+├── shared/
+│   ├── layout/
+│   ├── login/
+│   └── api-client/
+├── instructor/       # Role 5
+├── student/          # Role 6
+└── mocks/            # Frontend mocks copied from contracts/
+```
+
+- `src/shared/` contains layout, login, and API client code shared by Roles 5
+  and 6.
+- `src/instructor/` contains Role 5 instructor features.
+- `src/student/` contains Role 6 student features.
+- `src/mocks/` contains frontend mocks copied from the `contracts/` repository.
+
+#### Contract workflow
+
+`contracts/` is the single source of truth for API and mock contracts. Submit
+contract changes as a pull request and get review from every affected role
+before updating the frontend mocks in `src/mocks/`.
+
+## Product overview
+
+Students can use past papers to understand which syllabus topics have appeared
+before. Instructors can review exam papers and check whether questions cover
+the syllabus in a balanced way.
+
+### Planned capabilities
+
+- Upload text-based or scanned PDF exam papers.
+- Extract questions from PDFs, using OCR for scanned pages.
+- Classify each question against the course syllabus.
+- Show frequently examined concepts and topic coverage.
+- Show historical topic trends without presenting them as predictions.
+- Process uploads in the background and return a job ID and status.
+
+### Users and permissions
+
+| Role | Group | Capabilities |
+| --- | --- | --- |
+| Student | Student / Tutor | Upload papers, check their own upload status, and view concepts, coverage, and trends |
+| Tutor / Study Group | Student / Tutor | Same as Student |
+| Instructor | Instructor / Admin | Student capabilities, plus syllabus management, paper review and approval, and access to all uploads |
+| Administrator | Instructor / Admin | Same as Instructor |
+| Background Worker | System | Process queued jobs, including question extraction, OCR, and topic classification |
+
+### Use cases
+
+| ID | Use case | Who |
+| --- | --- | --- |
+| UC-01 | Upload an exam paper and receive a job ID and status | All users |
+| UC-02 | Extract questions from a PDF, including OCR scans | Background Worker |
+| UC-03 | Classify questions by topic | Background Worker |
+| UC-04 | View frequently examined concepts | All users |
+| UC-05 | Analyze topic coverage | All users |
+| UC-06 | View historical trends | All users |
+| UC-07 | Manage the syllabus | Instructor / Admin |
+| UC-08 | Check upload status; students and tutors see only their own uploads | All users |
+| UC-09 | Review and approve papers | Instructor / Admin |
+
+### Processing workflow
+
+1. A user uploads a PDF (UC-01). The system queues a job and returns its ID and
+   `Queued` status.
+2. A background worker extracts questions and runs OCR on scanned pages
+   (UC-02).
+3. The AI model classifies each question against a syllabus topic (UC-03).
+4. An Instructor or Administrator reviews and approves or rejects the result
+   (UC-09). Papers uploaded by staff are approved automatically.
+5. Approved papers contribute to concept, coverage, and trend views
+   (UC-04–UC-06).
+6. Users can check progress at any time with the job ID (UC-08).
+
+### Statuses
+
+| Processing status | Review status |
+| --- | --- |
+| Queued, Processing, Completed, Failed | Pending Review, Approved, Rejected |
+
+## Analysis documentation
+
+The System Analysis deliverable is in `docs/`:
+
+- `ExamPattern_AI_Use_Case_Diagram_and_Descriptions.pdf` contains the use-case
+  diagram and descriptions, including preconditions, main and alternative
+  flows, and postconditions.
+
+<details>
+<summary>Use case diagram source (PlantUML)</summary>
+
+```plantuml
 @startuml
 title ExamPattern AI - Use Case Diagram
 left to right direction
@@ -119,40 +174,23 @@ W --> UC3
 UC1 .> UC2 : <<include>>
 UC1 .> UC3 : <<include>>
 @enduml
-</details>
-Assumptions
-Users sign in with one of the four roles, so the system can check permissions.
-Papers uploaded by a Student or Tutor stay in Pending Review until an Instructor or Administrator approves them.
-The concept, coverage, and trend views use approved papers only.
-A course must have a syllabus (a list of topics) before its papers can be classified.
-A trend estimate needs at least two approved papers of the same course from different years.
-Team
-A group of six students. This README covers the work of Member 4: Stakeholder and Use Case Analysis.
-Academic context
-Capstone project, Software Engineering, Addis Ababa Science and Technology University (AASTU).
-
-## Frontend structure
-
-The frontend is organized by role and shared responsibility:
-
-```text
-src/
-├── shared/
-│   ├── layout/
-│   ├── login/
-│   └── api-client/
-├── instructor/       # Role 5
-├── student/          # Role 6
-└── mocks/            # Frontend mocks copied from contracts/
 ```
 
-- `src/shared/` contains layout, login, and API client code used by Roles 5 and 6.
-- `src/instructor/` contains Role 5 instructor features.
-- `src/student/` contains Role 6 student features.
-- `src/mocks/` contains frontend mocks copied from the `contracts/` repository.
+</details>
 
-### Contract workflow
+## Assumptions
 
-`contracts/` is the single source of truth for API and mock contracts. A contract
-change must be submitted as a pull request and reviewed by every affected role
-before the frontend mocks in `src/mocks/` are updated.
+- Users sign in with one of the four roles so the system can enforce
+  permissions.
+- Papers uploaded by a Student or Tutor remain pending until an Instructor or
+  Administrator approves them.
+- Concept, coverage, and trend views use approved papers only.
+- A course must have a syllabus before its papers can be classified.
+- A historical trend requires at least two approved papers from different
+  years for the same course.
+
+## Team and academic context
+
+This is a six-person Software Engineering capstone project at Addis Ababa
+Science and Technology University (AASTU). The System Analysis work documented
+here covers Member 4's stakeholder and use-case analysis.
