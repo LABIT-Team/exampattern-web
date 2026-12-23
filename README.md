@@ -130,3 +130,29 @@ Team
 A group of six students. This README covers the work of Member 4: Stakeholder and Use Case Analysis.
 Academic context
 Capstone project, Software Engineering, Addis Ababa Science and Technology University (AASTU).
+
+## Frontend structure
+
+The frontend is organized by role and shared responsibility:
+
+```text
+src/
+├── shared/
+│   ├── layout/
+│   ├── login/
+│   └── api-client/
+├── instructor/       # Role 5
+├── student/          # Role 6
+└── mocks/            # Frontend mocks copied from contracts/
+```
+
+- `src/shared/` contains layout, login, and API client code used by Roles 5 and 6.
+- `src/instructor/` contains Role 5 instructor features.
+- `src/student/` contains Role 6 student features.
+- `src/mocks/` contains frontend mocks copied from the `contracts/` repository.
+
+### Contract workflow
+
+`contracts/` is the single source of truth for API and mock contracts. A contract
+change must be submitted as a pull request and reviewed by every affected role
+before the frontend mocks in `src/mocks/` are updated.
