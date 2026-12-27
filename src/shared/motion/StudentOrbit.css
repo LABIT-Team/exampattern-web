@@ -1,0 +1,159 @@
+/* ==========================================================================
+   Student 3D motif — rotating syllabus globe & rising historical bars
+   ========================================================================== */
+
+.ep-orbit-scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 260px;
+  height: 220px;
+  flex: none;
+  perspective: 850px;
+  transform-style: preserve-3d;
+  animation: ep-float 9s ease-in-out infinite;
+}
+
+.ep-orbit-glow {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 24%, transparent), color-mix(in srgb, var(--accent-2) 8%, transparent) 55%, transparent 72%);
+  filter: blur(14px);
+  animation: ep-breathe 5s ease-in-out infinite;
+}
+
+/* ---------- Rotating 3D wireframe globe ---------- */
+
+.ep-orbit-globe {
+  --radius: 84px;
+  position: absolute;
+  width: 162px;
+  height: 162px;
+  transform-style: preserve-3d;
+  animation: ep-globe-turn 22s linear infinite;
+}
+
+@keyframes ep-globe-turn {
+  from { transform: rotateX(-14deg) rotateY(0deg) rotateZ(8deg); }
+  to { transform: rotateX(-14deg) rotateY(360deg) rotateZ(8deg); }
+}
+
+.ep-orbit-meridian,
+.ep-orbit-band {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent-strong) 38%, transparent);
+  box-shadow: inset 0 0 18px -8px var(--accent);
+}
+
+.ep-orbit-meridian--1 { transform: rotateY(0deg); }
+.ep-orbit-meridian--2 { transform: rotateY(60deg); border-color: color-mix(in srgb, var(--accent-2) 45%, transparent); }
+.ep-orbit-meridian--3 { transform: rotateY(120deg); }
+
+.ep-orbit-band {
+  inset: 22px 0;
+  border-radius: 50%;
+  border-color: color-mix(in srgb, var(--accent-2) 46%, transparent);
+}
+
+.ep-orbit-band--1 {
+  transform: rotateX(72deg) rotateZ(0deg);
+  animation: ep-band-drift 12s linear infinite;
+}
+
+.ep-orbit-band--2 {
+  inset: 46px 12px;
+  transform: rotateX(62deg) rotateZ(38deg);
+  animation: ep-band-drift 9s linear infinite reverse;
+}
+
+@keyframes ep-band-drift {
+  from { transform: rotateX(72deg) rotateZ(0deg); }
+  to { transform: rotateX(72deg) rotateZ(360deg); }
+}
+
+.ep-orbit-node {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  border-radius: 50%;
+  background: var(--accent-strong);
+  box-shadow: 0 0 0 4px var(--accent-soft), 0 0 14px var(--accent);
+  animation: ep-pulse 2.8s ease-in-out infinite;
+}
+
+.ep-orbit-node--1 { transform: rotateY(0deg) rotateX(28deg) translateZ(var(--radius)); animation-delay: -0.2s; }
+.ep-orbit-node--2 { transform: rotateY(72deg) rotateX(-22deg) translateZ(var(--radius)); background: var(--accent-2); box-shadow: 0 0 0 4px var(--accent-2-soft), 0 0 14px var(--accent-2); animation-delay: -0.7s; }
+.ep-orbit-node--3 { transform: rotateY(144deg) rotateX(34deg) translateZ(var(--radius)); animation-delay: -1.3s; }
+.ep-orbit-node--4 { transform: rotateY(216deg) rotateX(-30deg) translateZ(var(--radius)); background: var(--warn); box-shadow: 0 0 0 4px var(--warn-soft), 0 0 14px var(--warn); animation-delay: -1.8s; }
+.ep-orbit-node--5 { transform: rotateY(288deg) rotateX(16deg) translateZ(var(--radius)); background: var(--accent-2); box-shadow: 0 0 0 4px var(--accent-2-soft), 0 0 14px var(--accent-2); animation-delay: -2.3s; }
+.ep-orbit-node--6 { transform: rotateY(36deg) rotateX(-44deg) translateZ(var(--radius)); animation-delay: -2.7s; }
+
+/* ---------- 3D histogram floor ---------- */
+
+.ep-orbit-floor {
+  position: absolute;
+  bottom: 10px;
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+  padding: 10px 18px;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  border-radius: 10px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent);
+  transform: rotateX(64deg) rotateZ(-12deg) translateZ(20px);
+  transform-style: preserve-3d;
+  box-shadow: 0 16px 30px -20px var(--accent);
+}
+
+.ep-orbit-bar {
+  position: relative;
+  display: block;
+  width: 13px;
+  height: var(--h);
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(180deg, var(--accent-strong), color-mix(in srgb, var(--accent-2) 75%, transparent));
+  box-shadow: 0 0 14px -3px var(--accent), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  transform-origin: bottom;
+  animation: ep-bar-rise 3.6s var(--ease-out) infinite alternate;
+  animation-delay: calc(var(--i) * -0.55s);
+}
+
+@keyframes ep-bar-rise {
+  from { transform: scaleY(0.55) translateZ(0); opacity: 0.7; }
+  to { transform: scaleY(1) translateZ(14px); opacity: 1; }
+}
+
+/* ---------- Floating year tags ---------- */
+
+.ep-orbit-tag {
+  position: absolute;
+  padding: 4px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 750;
+  box-shadow: var(--shadow-sm);
+  transform: translateZ(55px);
+}
+
+.ep-orbit-tag--1 { top: 20px; left: 0; animation: ep-float 6s ease-in-out -0.5s infinite; }
+.ep-orbit-tag--2 { top: 54%; right: -6px; color: var(--accent-strong); animation: ep-float 7s ease-in-out -2.5s infinite; }
+.ep-orbit-tag--3 { bottom: 14px; left: 16px; animation: ep-float 6.5s ease-in-out -4s infinite; }
+
+@media (max-width: 640px) {
+  .ep-orbit-scene { width: 190px; height: 170px; }
+  .ep-orbit-globe { width: 128px; height: 128px; }
+  .ep-orbit-bar { width: 10px; }
+}

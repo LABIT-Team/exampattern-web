@@ -1,0 +1,204 @@
+/* ==========================================================================
+   Sidebar footer — 3D floating EP medallion
+   ========================================================================== */
+
+.ep-emblem-card {
+  --emblem-color: var(--accent);
+  --emblem-color-2: var(--accent-2);
+  --emblem-deep: var(--accent-strong);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--surface-2), var(--surface));
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.3s, box-shadow 0.3s, transform 0.25s var(--ease-out);
+}
+
+.ep-emblem-card:hover {
+  --lift: -3px;
+  border-color: color-mix(in srgb, var(--emblem-color) 42%, transparent);
+  box-shadow: 0 12px 26px -14px var(--emblem-color);
+  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift));
+}
+
+.ep-emblem-card--instructor {
+  --emblem-color: var(--warn);
+  --emblem-color-2: var(--accent);
+  --emblem-deep: #b45309;
+}
+
+/* ---------- 3D stage ---------- */
+
+.ep-emblem-scene {
+  position: relative;
+  width: 76px;
+  height: 72px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  perspective: 420px;
+  transform-style: preserve-3d;
+}
+
+.ep-emblem-aura {
+  position: absolute;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--emblem-color) 30%, transparent), transparent 70%);
+  filter: blur(10px);
+  animation: ep-breathe 3.6s ease-in-out infinite;
+}
+
+/* ---------- Tilted orbit with two circling sparks ---------- */
+
+.ep-emblem-orbit {
+  position: absolute;
+  width: 74px;
+  height: 74px;
+  border: 1px solid color-mix(in srgb, var(--emblem-color) 32%, transparent);
+  border-radius: 50%;
+  transform-style: preserve-3d;
+  animation: ep-emblem-orbit 11s linear infinite;
+}
+
+.ep-emblem-card--instructor .ep-emblem-orbit {
+  animation-direction: reverse;
+  border-style: dashed;
+}
+
+@keyframes ep-emblem-orbit {
+  from { transform: rotateX(68deg) rotateZ(0deg); }
+  to { transform: rotateX(68deg) rotateZ(360deg); }
+}
+
+.ep-emblem-dot {
+  position: absolute;
+  top: 50%;
+  left: -3px;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--emblem-color);
+  box-shadow: 0 0 10px var(--emblem-color);
+}
+
+.ep-emblem-dot--b {
+  left: auto;
+  right: -3px;
+  background: var(--emblem-color-2);
+  box-shadow: 0 0 10px var(--emblem-color-2);
+}
+
+/* ---------- Rotating 3D medallion ---------- */
+
+.ep-emblem-coin {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  transform-style: preserve-3d;
+  animation: ep-emblem-turn 10s linear infinite;
+}
+
+@keyframes ep-emblem-turn {
+  0% { transform: rotateX(9deg) rotateY(0deg); }
+  100% { transform: rotateX(9deg) rotateY(360deg); }
+}
+
+.ep-emblem-slice,
+.ep-emblem-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.ep-emblem-slice {
+  border: 1px solid color-mix(in srgb, var(--emblem-deep) 55%, transparent);
+  background: color-mix(in srgb, var(--emblem-color) 16%, var(--surface));
+  transform: translateZ(var(--z));
+}
+
+.ep-emblem-face {
+  display: grid;
+  place-items: center;
+  border: 1.5px solid color-mix(in srgb, var(--emblem-color) 70%, transparent);
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.28), transparent 55%),
+    linear-gradient(140deg, var(--emblem-color), var(--emblem-deep));
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 850;
+  letter-spacing: -0.05em;
+  box-shadow: 0 0 18px -4px var(--emblem-color), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  backface-visibility: hidden;
+}
+
+.ep-emblem-face--front { transform: translateZ(7px); }
+.ep-emblem-face--back {
+  transform: rotateY(180deg) translateZ(7px);
+  font-size: 18px;
+  background: linear-gradient(140deg, var(--emblem-color-2), var(--emblem-deep));
+}
+
+.ep-emblem-caption {
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  padding: 2px 6px;
+  border: 1px solid color-mix(in srgb, var(--emblem-color) 30%, transparent);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--emblem-deep);
+  font-family: var(--mono);
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+  animation: ep-emblem-caption-float 5.5s ease-in-out -1s infinite;
+}
+
+@keyframes ep-emblem-caption-float {
+  0%, 100% { transform: translateX(-50%) translate3d(0, 0, 28px); }
+  50% { transform: translateX(-50%) translate3d(0, -4px, 28px); }
+}
+
+.ep-emblem-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ep-emblem-meta strong {
+  font-size: 12.5px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.ep-emblem-meta em {
+  font-style: normal;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--emblem-soft, var(--accent-soft));
+  color: var(--emblem-deep);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.ep-emblem-card--instructor .ep-emblem-meta em {
+  --emblem-soft: var(--warn-soft);
+}
+
+.ep-emblem-meta small {
+  font-size: 10px;
+  color: var(--faint);
+  white-space: nowrap;
+}
