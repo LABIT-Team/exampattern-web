@@ -7,3 +7,31 @@
 .scroll { overflow-x: auto; }
 .dash table { width: 100%; border-collapse: collapse; }
 .dash th, .dash td { padding: .4rem; border-bottom: 1px solid #8884; }
+.filters { margin: 1.25rem 0; }
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+}
+.filters select {
+  color-scheme: light dark;
+  appearance: none;
+  min-width: 12rem;
+  padding: 0.6rem 2.5rem 0.6rem 0.9rem;
+  font: inherit;
+  font-size: 1rem;
+  color: CanvasText;
+  background-color: Canvas;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #14b8a6 50%),
+    linear-gradient(135deg, #14b8a6 50%, transparent 50%);
+  background-position: right 1.1rem center, right 0.75rem center;
+  background-size: 0.35rem 0.35rem;
+  background-repeat: no-repeat;
+  border: 1px solid #8886;
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+.filters select:hover { border-color: #14b8a6; }
+.filters select:focus-visible { outline: 2px solid #14b8a6; outline-offset: 2px; }
