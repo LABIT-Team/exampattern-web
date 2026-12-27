@@ -1,0 +1,662 @@
+/* ==========================================================================
+   App shell — sidebar, topbar, ambient backdrop
+   ========================================================================== */
+
+.ep-app {
+  position: relative;
+  min-height: 100svh;
+  isolation: isolate;
+}
+
+.ep-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ep-ambient span {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  filter: blur(90px);
+  animation: ep-float 16s ease-in-out infinite;
+}
+
+.ep-ambient-a {
+  width: 46vw;
+  height: 46vw;
+  max-width: 720px;
+  max-height: 720px;
+  top: -18vw;
+  right: -8vw;
+  background: var(--bg-glow-a);
+}
+
+.ep-ambient-b {
+  width: 38vw;
+  height: 38vw;
+  max-width: 600px;
+  max-height: 600px;
+  bottom: -16vw;
+  left: 10vw;
+  background: var(--bg-glow-b);
+  animation-delay: -7s;
+}
+
+.ep-ambient-grid {
+  inset: 42% -30% -55% 10%;
+  border-radius: 0 !important;
+  filter: none !important;
+  background-image:
+    linear-gradient(rgba(45, 212, 191, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(129, 140, 248, 0.08) 1px, transparent 1px);
+  background-size: 52px 52px;
+  transform-origin: 50% 0%;
+  transform: perspective(520px) rotateX(72deg);
+  mask-image: linear-gradient(to bottom, transparent, #000 40%, transparent 92%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 40%, transparent 92%);
+  animation: ep-grid-drift 14s linear infinite !important;
+}
+
+@keyframes ep-grid-drift {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 0 52px, 52px 0; }
+}
+
+/* Student ambient: slowly turning concentric orbital rings */
+.ep-ambient-rings {
+  display: none;
+  inset: 12% -10% auto auto;
+  width: 620px;
+  height: 620px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow:
+    0 0 0 70px color-mix(in srgb, var(--accent) 3%, transparent),
+    inset 0 0 0 70px color-mix(in srgb, var(--accent-2) 3%, transparent),
+    0 0 0 145px color-mix(in srgb, var(--accent-2) 2%, transparent);
+  transform: perspective(900px) rotateX(68deg) rotateZ(0deg);
+  animation: ep-rings-turn 40s linear infinite !important;
+}
+
+@keyframes ep-rings-turn {
+  from { transform: perspective(900px) rotateX(68deg) rotateZ(0deg); }
+  to { transform: perspective(900px) rotateX(68deg) rotateZ(360deg); }
+}
+
+.ep-app--student .ep-ambient-rings { display: block; }
+.ep-app--student .ep-ambient-scan { display: none; }
+
+/* Instructor ambient: blueprint scanlines + sweeping paper-feed light */
+.ep-ambient-scan {
+  display: none;
+  inset: 0;
+  border-radius: 0 !important;
+  filter: none !important;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--warn) 7%, transparent) 1px, transparent 1px),
+    repeating-linear-gradient(0deg, transparent 0 38px, color-mix(in srgb, var(--accent) 5%, transparent) 38px 39px);
+  background-size: 88px 100%, 100% 39px;
+  mask-image: linear-gradient(110deg, transparent 20%, #000 55%, transparent 95%);
+  -webkit-mask-image: linear-gradient(110deg, transparent 20%, #000 55%, transparent 95%);
+  transform: perspective(700px) rotateX(58deg) translateY(-14%);
+  transform-origin: 50% 0%;
+  animation: ep-scanlines 18s linear infinite !important;
+}
+
+@keyframes ep-scanlines {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 88px 0, 0 117px; }
+}
+
+.ep-app--instructor {
+  --bg-glow-a: color-mix(in srgb, var(--warn) 12%, transparent);
+  --bg-glow-b: color-mix(in srgb, var(--accent-2) 11%, transparent);
+}
+
+.ep-app--instructor .ep-ambient-grid,
+.ep-app--instructor .ep-ambient-rings { display: none; }
+.ep-app--instructor .ep-ambient-scan { display: block; }
+
+/* ---------- Sidebar ---------- */
+
+.ep-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 40;
+  width: 252px;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px 18px;
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.35s var(--ease-out);
+}
+
+.ep-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 8px 26px;
+}
+
+.ep-brand-mark {
+  width: 42px;
+  height: 42px;
+  flex: none;
+}
+
+.ep-logo-dot {
+  transform-origin: 24px 14px;
+  animation: ep-pulse 2.8s ease-in-out infinite;
+}
+
+.ep-brand-name {
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.ep-brand-name span {
+  display: inline-block;
+  margin-left: 2px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  vertical-align: 2px;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+}
+
+.ep-brand-sub {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+
+.ep-sidebar-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  overflow-y: auto;
+}
+
+.ep-nav-label {
+  padding: 0 12px;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.ep-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ep-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 550;
+  color: var(--muted);
+  transition: background 0.22s var(--ease-out), color 0.22s var(--ease-out),
+    transform 0.22s var(--ease-out), border-color 0.22s var(--ease-out);
+  animation: ep-fade-up 0.5s var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+.ep-nav-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 9px;
+  background: transparent;
+  transition: background 0.25s, transform 0.3s var(--ease-spring), box-shadow 0.25s;
+  transform-style: preserve-3d;
+}
+
+.ep-nav-item svg {
+  flex: none;
+  opacity: 0.8;
+  transition: transform 0.25s var(--ease-spring), opacity 0.2s;
+}
+
+.ep-nav-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  min-width: 0;
+}
+
+.ep-nav-text strong {
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ep-nav-text small {
+  font-size: 10px;
+  font-weight: 450;
+  color: var(--faint);
+  margin-top: 2px;
+}
+
+.ep-nav-item:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+  transform: perspective(420px) rotateY(6deg) translateX(3px);
+}
+
+.ep-nav-item:hover .ep-nav-icon,
+.ep-nav-item.is-active .ep-nav-icon {
+  background: var(--accent-soft);
+  transform: translateZ(10px);
+}
+
+.ep-nav-item:hover svg {
+  transform: scale(1.12) rotate(-6deg);
+  opacity: 1;
+}
+
+.ep-nav-item.is-active {
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 18%, transparent);
+  transform: perspective(420px) rotateY(4deg) translateX(2px);
+  box-shadow: 0 8px 20px -14px var(--accent), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.ep-nav-item.is-active .ep-nav-text small {
+  color: color-mix(in srgb, var(--accent-strong) 65%, var(--muted));
+}
+
+.ep-nav-item.is-active::before {
+  content: '';
+  position: absolute;
+  left: -16px;
+  top: 50%;
+  width: 3px;
+  height: 22px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
+  transform: translateY(-50%);
+  animation: ep-pop 0.3s var(--ease-out) both;
+}
+
+/* Instructor nav tilts like folder tabs and uses an amber workflow accent */
+.ep-app--instructor .ep-nav-item:hover,
+.ep-app--instructor .ep-nav-item.is-active {
+  transform: perspective(420px) rotateX(-5deg) translateX(3px);
+}
+
+.ep-app--instructor .ep-nav-item:hover .ep-nav-icon,
+.ep-app--instructor .ep-nav-item.is-active .ep-nav-icon {
+  background: var(--warn-soft);
+}
+
+.ep-app--instructor .ep-nav-item.is-active {
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 24%, transparent);
+  box-shadow: 0 8px 20px -14px var(--warn), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.ep-app--instructor .ep-nav-item.is-active .ep-nav-text small {
+  color: color-mix(in srgb, var(--warn) 65%, var(--muted));
+}
+
+.ep-app--instructor .ep-nav-item.is-active::before {
+  background: var(--warn);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ep-ambient span,
+  .ep-nav-item,
+  .ep-nav-item:hover,
+  .ep-nav-item.is-active,
+  .ep-nav-icon,
+  .ep-nav-item svg {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+.ep-sidebar-note {
+  margin-top: auto;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-2);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.ep-sidebar-note-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  font-size: 11.5px;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.ep-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  animation: ep-pulse 2.4s ease-in-out infinite;
+}
+
+.ep-sidebar-course {
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-bottom: 4px;
+}
+
+.ep-sidebar-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 12px 0;
+  margin-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.ep-sidebar-signout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s var(--ease-spring), color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.ep-sidebar-signout:hover {
+  color: #f43f5e;
+  border-color: color-mix(in srgb, #f43f5e 45%, transparent);
+  background: rgba(244, 63, 94, 0.09);
+  transform: translateY(-2px);
+}
+
+.ep-sidebar-signout svg {
+  transition: transform 0.25s var(--ease-spring);
+}
+
+.ep-sidebar-signout:hover svg {
+  transform: translateX(3px);
+}
+
+/* ---------- Main column ---------- */
+
+.ep-main {
+  margin-left: 252px;
+  min-width: 0;
+}
+
+.ep-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 68px;
+  padding: 0 clamp(20px, 4vw, 48px);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+
+.ep-crumb {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.ep-crumb strong {
+  color: var(--ink);
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ep-crumb-sep {
+  color: var(--border-strong);
+}
+
+.ep-crumb-course {
+  margin-left: 6px;
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ep-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.ep-sample-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border: 1px solid color-mix(in srgb, var(--warn) 28%, transparent);
+  border-radius: var(--radius-pill);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.ep-sample-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: ep-pulse 2s ease-in-out infinite;
+}
+
+.ep-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink-2);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s var(--ease-spring), color 0.2s, border-color 0.2s;
+}
+
+.ep-icon-btn:hover {
+  color: var(--accent-strong);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  transform: translateY(-2px) rotate(-8deg);
+}
+
+.ep-user-menu {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 3px 3px 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.ep-avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.ep-user-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  padding-right: 4px;
+}
+
+.ep-user-meta strong {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.ep-user-meta small {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.ep-auth-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ep-top-signin {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+  transition: color 0.2s;
+}
+
+.ep-top-signin:hover { color: var(--accent-strong); }
+
+.ep-top-register {
+  padding: 8px 13px;
+  border-radius: 10px;
+  background: linear-gradient(120deg, var(--accent), var(--accent-2));
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--accent-2) 65%, transparent);
+  transition: transform 0.25s var(--ease-spring), box-shadow 0.25s;
+}
+
+.ep-top-register:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -8px color-mix(in srgb, var(--accent-2) 70%, transparent);
+}
+
+.ep-content {
+  padding: clamp(24px, 3.5vw, 44px) clamp(20px, 4vw, 48px) 72px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.ep-mobile-toggle,
+.ep-backdrop {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .ep-sidebar {
+    transform: translateX(-104%);
+    box-shadow: var(--shadow-lg);
+  }
+  .ep-sidebar.is-open {
+    transform: translateX(0);
+  }
+  .ep-main {
+    margin-left: 0;
+  }
+  .ep-mobile-toggle {
+    position: fixed;
+    z-index: 50;
+    top: 14px;
+    left: 16px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+  }
+  .ep-backdrop {
+    position: fixed;
+    z-index: 35;
+    inset: 0;
+    display: block;
+    border: 0;
+    background: rgba(8, 14, 27, 0.5);
+    backdrop-filter: blur(3px);
+    animation: ep-fade-in 0.2s ease both;
+  }
+  .ep-topbar {
+    padding-left: 70px;
+  }
+  .ep-user-meta {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .ep-sample-badge,
+  .ep-top-register {
+    display: none;
+  }
+}
