@@ -1,0 +1,9 @@
+.dash { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1rem; text-align: left; }
+.filters { display: flex; flex-wrap: wrap; gap: 1rem; }
+.topic { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-left: 4px solid transparent; padding: .6rem; cursor: pointer; }
+.topic[aria-pressed='true'] { border-left-color: #0f766e; }
+.bar { display: block; height: .8rem; margin: .3rem 0; background: #8883; }
+.bar span { display: block; height: 100%; background: #0f766e; }
+.scroll { overflow-x: auto; }
+.dash table { width: 100%; border-collapse: collapse; }
+.dash th, .dash td { padding: .4rem; border-bottom: 1px solid #8884; }
