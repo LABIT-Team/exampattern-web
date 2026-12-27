@@ -1,0 +1,325 @@
+{
+ "all": {
+  "course_id": "C1",
+  "year": null,
+  "available_years": [
+   2023,
+   2024,
+   2025
+  ],
+  "recent_years": [
+   2023,
+   2024,
+   2025
+  ],
+  "paper_total": 3,
+  "question_total": 6,
+  "unclassified_count": 1,
+  "coverage": {
+   "observed": 3,
+   "total": 4,
+   "share": 0.75
+  },
+  "topics": [
+   {
+    "topic_id": "T1",
+    "label": "Arrays",
+    "question_count": 1,
+    "question_share": 0.1667,
+    "paper_count": 1,
+    "paper_share": 0.3333,
+    "recent_count": 1,
+    "sources": [
+     {
+      "paper_id": "P23",
+      "question_id": "P23-Q1",
+      "page": 1,
+      "year": 2023
+     }
+    ]
+   },
+   {
+    "topic_id": "T2",
+    "label": "Queues",
+    "question_count": 3,
+    "question_share": 0.5,
+    "paper_count": 2,
+    "paper_share": 0.6667,
+    "recent_count": 3,
+    "sources": [
+     {
+      "paper_id": "P24",
+      "question_id": "P24-Q1",
+      "page": 1,
+      "year": 2024
+     },
+     {
+      "paper_id": "P24",
+      "question_id": "P24-Q2",
+      "page": 2,
+      "year": 2024
+     },
+     {
+      "paper_id": "P25",
+      "question_id": "P25-Q1",
+      "page": 1,
+      "year": 2025
+     }
+    ]
+   },
+   {
+    "topic_id": "T3",
+    "label": "Trees",
+    "question_count": 1,
+    "question_share": 0.1667,
+    "paper_count": 1,
+    "paper_share": 0.3333,
+    "recent_count": 1,
+    "sources": [
+     {
+      "paper_id": "P25",
+      "question_id": "P25-Q2",
+      "page": 2,
+      "year": 2025
+     }
+    ]
+   },
+   {
+    "topic_id": "T4",
+    "label": "Graphs",
+    "question_count": 0,
+    "question_share": 0.0,
+    "paper_count": 0,
+    "paper_share": 0.0,
+    "recent_count": 0,
+    "sources": []
+   }
+  ]
+ },
+ "2023": {
+  "course_id": "C1",
+  "year": 2023,
+  "available_years": [
+   2023,
+   2024,
+   2025
+  ],
+  "recent_years": [
+   2023,
+   2024,
+   2025
+  ],
+  "paper_total": 1,
+  "question_total": 1,
+  "unclassified_count": 0,
+  "coverage": {
+   "observed": 1,
+   "total": 4,
+   "share": 0.25
+  },
+  "topics": [
+   {
+    "topic_id": "T1",
+    "label": "Arrays",
+    "question_count": 1,
+    "question_share": 1.0,
+    "paper_count": 1,
+    "paper_share": 1.0,
+    "recent_count": 1,
+    "sources": [
+     {
+      "paper_id": "P23",
+      "question_id": "P23-Q1",
+      "page": 1,
+      "year": 2023
+     }
+    ]
+   },
+   {
+    "topic_id": "T2",
+    "label": "Queues",
+    "question_count": 0,
+    "question_share": 0.0,
+    "paper_count": 0,
+    "paper_share": 0.0,
+    "recent_count": 0,
+    "sources": []
+   },
+   {
+    "topic_id": "T3",
+    "label": "Trees",
+    "question_count": 0,
+    "question_share": 0.0,
+    "paper_count": 0,
+    "paper_share": 0.0,
+    "recent_count": 0,
+    "sources": []
+   },
+   {
+    "topic_id": "T4",
+    "label": "Graphs",
+    "question_count": 0,
+    "question_share": 0.0,
+    "paper_count": 0,
+    "paper_share": 0.0,
+    "recent_count": 0,
+    "sources": []
+   }
+  ]
+ },
+ "2024": {
+  "course_id": "C1",
+  "year": 2024,
+  "available_years": [
+   2023,
+   2024,
+   2025
+  ],
+  "recent_years": [
+   2023,
+   2024,
+   2025
+  ],
+  "paper_total": 1,
+  "question_total": 2,
+  "unclassified_count": 0,
+  "coverage": {
+   "observed": 1,
+   "total": 4,
+   "share": 0.25
+  },
+  "topics": [
+   {
+    "topic_id": "T1",
+    "label": "Arrays",
+    "question_count": 0,
+    "question_share": 0.0,
+    "paper_count": 0,
+    "paper_share": 0.0,
+    "recent_count": 0,
+    "sources": []
+   },
+   {
+    "topic_id": "T2",
+    "label": "Queues",
+    "question_count": 2,
+    "question_share": 1.0,
+    "paper_count": 1,
+    "paper_share": 1.0,
+    "recent_count": 2,
+    "sources": [
+     {
+      "paper_id": "P24",
+      "question_id": "P24-Q1",
+      "page": 1,
+      "year": 2024
+     },
+     {
+      "paper_id": "P24",
+      "question_id": "P24-Q2",
+      "page": 2,
+      "year": 2024
+     }
+    ]
+   },
+   {
+    "topic_id": "T3",
+    "label": "Trees",
+    "question_count": 0,
+    "question_share": 0.0,
+    "paper_count": 0,
+    "paper_share": 0.0,
+    "recent_count": 0,
+    "sources": []
+   },
+   {
+    "topic_id": "T4",
+    "label": "Graphs",
+    "question_count": 0,
+    "question_share": 0.0,
+    "paper_count": 0,
+    "paper_share": 0.0,
+    "recent_count": 0,
+    "sources": []
+   }
+  ]
+ },
+ "2025": {
+  "course_id": "C1",
+  "year": 2025,
+  "available_years": [
+   2023,
+   2024,
+   2025
+  ],
+  "recent_years": [
+   2023,
+   2024,
+   2025
+  ],
+  "paper_total": 1,
+  "question_total": 3,
+  "unclassified_count": 1,
+  "coverage": {
+   "observed": 2,
+   "total": 4,
+   "share": 0.5
+  },
+  "topics": [
+   {
+    "topic_id": "T1",
+    "label": "Arrays",
+    "question_count": 0,
+    "question_share": 0.0,
+    "paper_count": 0,
+    "paper_share": 0.0,
+    "recent_count": 0,
+    "sources": []
+   },
+   {
+    "topic_id": "T2",
+    "label": "Queues",
+    "question_count": 1,
+    "question_share": 0.3333,
+    "paper_count": 1,
+    "paper_share": 1.0,
+    "recent_count": 1,
+    "sources": [
+     {
+      "paper_id": "P25",
+      "question_id": "P25-Q1",
+      "page": 1,
+      "year": 2025
+     }
+    ]
+   },
+   {
+    "topic_id": "T3",
+    "label": "Trees",
+    "question_count": 1,
+    "question_share": 0.3333,
+    "paper_count": 1,
+    "paper_share": 1.0,
+    "recent_count": 1,
+    "sources": [
+     {
+      "paper_id": "P25",
+      "question_id": "P25-Q2",
+      "page": 2,
+      "year": 2025
+     }
+    ]
+   },
+   {
+    "topic_id": "T4",
+    "label": "Graphs",
+    "question_count": 0,
+    "question_share": 0.0,
+    "paper_count": 0,
+    "paper_share": 0.0,
+    "recent_count": 0,
+    "sources": []
+   }
+  ]
+ }
+}
