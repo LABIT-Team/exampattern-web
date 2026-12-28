@@ -1,120 +1,153 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from 'react'
+
+import Dashboard from './instructor/pages/Dashboard'
+import UploadPaper from './instructor/pages/UploadPaper'
+import Courses from './instructor/pages/Courses'
+import Syllabus from './instructor/pages/Syllabus'
+import ReviewQuestions from './instructor/pages/ReviewQuestions'
+
+import Login from './shared/login/Login'
+import { getAccessToken, signOutUser } from './shared/login/auth'
+import { checkBackendHealth } from './shared/api-client/api'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [checkingSession, setCheckingSession] = useState(true)
+  const [activePage, setActivePage] = useState('dashboard')
+  const [selectedCourse, setSelectedCourse] = useState(null)
+  const [selectedPaper, setSelectedPaper] = useState(null)
+  const [backendStatus, setBackendStatus] = useState('Not tested')
+
+  const isPreviewMode =
+    import.meta.env.DEV &&
+    new URLSearchParams(window.location.search).get('preview') === 'true'
+
+  useEffect(() => {
+    async function checkSession() {
+      try {
+        await getAccessToken()
+        setIsAuthenticated(true)
+      } catch {
+        setIsAuthenticated(false)
+      } finally {
+        setCheckingSession(false)
+      }
+    }
+
+    checkSession()
+  }, [])
+
+  const handleNavigate = (page, context = null) => {
+    setActivePage(page)
+
+    if (page === 'review' && context) {
+      setSelectedPaper({
+        ...context,
+        id: context.id || context.paper_id,
+        paper_id: context.paper_id || context.id,
+        course_id:
+          context.course_id ||
+          selectedCourse?.course_id ||
+          selectedCourse?.id ||
+          null,
+      })
+    } else if (page !== 'review' && context) {
+      setSelectedCourse(context)
+    }
+  }
+
+  const handleLogout = async () => {
+    try {
+      await signOutUser()
+      setIsAuthenticated(false)
+      setActivePage('dashboard')
+      setSelectedCourse(null)
+      setSelectedPaper(null)
+      setBackendStatus('Not tested')
+    } catch (error) {
+      console.error('Sign-out failed:', error)
+    }
+  }
+
+  const testBackend = async () => {
+    setBackendStatus('Checking...')
+
+    try {
+      const result = await checkBackendHealth()
+      setBackendStatus('Connected: ' + result.status)
+    } catch (error) {
+      setBackendStatus('Connection failed: ' + error.message)
+    }
+  }
+
+  if (!isPreviewMode && checkingSession) {
+    return <p>Checking authentication...</p>
+  }
+
+  if (!isAuthenticated && !isPreviewMode) {
+    return <Login onLogin={() => setIsAuthenticated(true)} />
+  }
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+      {isPreviewMode && (
+        <div
+          style={{
+            padding: '10px 16px',
+            background: '#fff4d6',
+            color: '#765500',
+            fontSize: '13px',
+            fontWeight: 600,
+          }}
         >
-          Count is {count}
+          DEVELOPMENT PREVIEW MODE — Authentication is bypassed locally.
+        </div>
+      )}
+
+      <div style={{ padding: '12px', background: '#f3f4f6' }}>
+        <button onClick={testBackend}>
+          Test Backend Connection
         </button>
-      </section>
 
-      <div className="ticks"></div>
+        <span style={{ marginLeft: '12px' }}>
+          {backendStatus}
+        </span>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        {!isPreviewMode && (
+          <button
+            onClick={handleLogout}
+            style={{ marginLeft: '12px' }}
+          >
+            Sign Out
+          </button>
+        )}
+      </div>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      {activePage === 'dashboard' && (
+        <Dashboard onNavigate={handleNavigate} />
+      )}
+
+      {activePage === 'upload' && (
+        <UploadPaper
+          onNavigate={handleNavigate}
+          selectedCourse={selectedCourse}
+        />
+      )}
+
+      {activePage === 'courses' && (
+        <Courses onNavigate={handleNavigate} />
+      )}
+
+      {activePage === 'syllabus' && (
+        <Syllabus onNavigate={handleNavigate} />
+      )}
+
+      {activePage === 'review' && (
+        <ReviewQuestions
+          onNavigate={handleNavigate}
+          selectedPaper={selectedPaper}
+        />
+      )}
     </>
   )
 }
