@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+
+import { useEffect, useState, useCallback } from 'react'
 import Sidebar from '../components/Sidebar'
 import { apiRequest } from '../../shared/api-client/api'
 import '../styles/instructor.css'
@@ -14,6 +15,7 @@ function getResponseData(response) {
 function getArray(data, property) {
   if (Array.isArray(data)) return data
   if (Array.isArray(data?.[property])) return data[property]
+  if (Array.isArray(data?.data)) return data.data
   return []
 }
 
@@ -31,83 +33,71 @@ export default function ReviewQuestions({ onNavigate, selectedPaper }) {
   const [filter, setFilter] = useState('all')
   const [edits, setEdits] = useState({})
 
-  useEffect(() => {
-    let cancelled = false
+  const loadData = useCallback(async () => {
+    setLoading(true)
+    setError('')
+    setMessage('')
 
-    async function loadData() {
-      setLoading(true)
-      setError('')
-      setMessage('')
+    try {
+      if (!paperId) {
+        throw new Error(
+          'No paper selected. Please upload or select a paper first.'
+        )
+      }
 
-      try {
-        if (!paperId) {
-          throw new Error(
-            'No paper selected. Please upload or select a paper first.'
-          )
-        }
+      const questionResponse = await apiRequest(
+        `/papers/${encodeURIComponent(paperId)}/questions`
+      )
 
-        const questionResponse = await apiRequest(
-          `/papers/${encodeURIComponent(paperId)}/questions`
+      const questionData = getResponseData(questionResponse)
+
+      const loadedQuestions = getArray(questionData, 'questions')
+
+      console.log('Questions API response:', questionResponse)
+      console.log('Loaded questions:', loadedQuestions)
+
+      let loadedTopics = []
+
+      if (courseId) {
+        const syllabusResponse = await apiRequest(
+          `/courses/${encodeURIComponent(courseId)}/syllabi`
         )
 
-        const questionData = getResponseData(questionResponse)
+        const syllabusData = getResponseData(syllabusResponse)
+        const syllabi = getArray(syllabusData, 'syllabi')
 
-        if (!Array.isArray(questionData)) {
-          throw new Error('The questions response has an unexpected format.')
-        }
+        const approvedSyllabi = syllabi.filter(
+          syllabus =>
+            String(syllabus.status).toLowerCase() === 'approved'
+        )
 
-        const loadedQuestions = getArray(questionData)
-        let loadedTopics = []
-
-        if (courseId) {
-          const syllabusResponse = await apiRequest(
-            `/courses/${encodeURIComponent(courseId)}/syllabi`
-          )
-
-          const syllabusData = getResponseData(syllabusResponse)
-          const syllabi = getArray(syllabusData, 'syllabi')
-
-          const approvedSyllabi = syllabi.filter(
-            syllabus =>
-              String(syllabus.status).toLowerCase() === 'approved'
-          )
-
-          const topicResponses = await Promise.all(
-            approvedSyllabi.map(syllabus =>
-              apiRequest(
-                `/syllabi/${encodeURIComponent(syllabus.id)}/topics`
-              )
+        const topicResponses = await Promise.all(
+          approvedSyllabi.map(syllabus =>
+            apiRequest(
+              `/syllabi/${encodeURIComponent(syllabus.id)}/topics`
             )
           )
+        )
 
-          loadedTopics = topicResponses.flatMap(response => {
-            const data = getResponseData(response)
-            return getArray(data, 'topics')
-          })
-        }
-
-        if (!cancelled) {
-          setQuestions(loadedQuestions)
-          setTopics(loadedTopics)
-          setEdits({})
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(err.message || 'Unable to load review data.')
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false)
-        }
+        loadedTopics = topicResponses.flatMap(response => {
+          const data = getResponseData(response)
+          return getArray(data, 'topics')
+        })
       }
-    }
 
-    loadData()
-
-    return () => {
-      cancelled = true
+      setQuestions(loadedQuestions)
+      setTopics(loadedTopics)
+      setEdits({})
+    } catch (err) {
+      setError(err.message || 'Unable to load review data.')
+    } finally {
+      setLoading(false)
     }
   }, [paperId, courseId])
+
+  useEffect(() => {
+    loadData()
+  }, [loadData])
 
   function updateEdit(questionId, field, value) {
     setEdits(previous => ({
@@ -216,11 +206,13 @@ export default function ReviewQuestions({ onNavigate, selectedPaper }) {
       return
     }
 
-    const confirmed = window.confirm(
-      `Publish all ${drafts.length} draft questions for this paper?`
-    )
-
-    if (!confirmed) return
+    if (
+      !window.confirm(
+        `Publish all ${drafts.length} draft questions for this paper?`
+      )
+    ) {
+      return
+    }
 
     setPublishing(true)
     setError('')
@@ -274,14 +266,16 @@ export default function ReviewQuestions({ onNavigate, selectedPaper }) {
       String(question.status).toLowerCase() === 'published'
   ).length
 
-  const visibleQuestions = questions.filter(question => {
-    const status = String(question.status).toLowerCase()
+  const visibleQuestions = questions
+    .map((question, index) => ({ ...question, originalIndex: index }))
+    .filter(({ status }) => {
+      const normalizedStatus = String(status).toLowerCase()
 
-    if (filter === 'draft') return status === 'draft'
-    if (filter === 'published') return status === 'published'
+      if (filter === 'draft') return normalizedStatus === 'draft'
+      if (filter === 'published') return normalizedStatus === 'published'
 
-    return true
-  })
+      return true
+    })
 
   return (
     <div className="dashboard-layout">
@@ -314,7 +308,7 @@ export default function ReviewQuestions({ onNavigate, selectedPaper }) {
           <article className="review-summary-card">
             <span>Total Questions</span>
             <strong>{loading ? '—' : questions.length}</strong>
-            <small>Extracted from this paper</small>
+            <small>Retrieved from this paper</small>
           </article>
 
           <article className="review-summary-card draft-summary">
@@ -366,21 +360,31 @@ export default function ReviewQuestions({ onNavigate, selectedPaper }) {
               </p>
             </div>
 
-            <button
-              className="review-publish-button"
-              onClick={publishQuestions}
-              disabled={
-                publishing ||
-                loading ||
-                draftCount === 0 ||
-                !paperId ||
-                questions.some(hasChanges)
-              }
-            >
-              {publishing
-                ? 'Publishing...'
-                : `Publish ${draftCount} Drafts`}
-            </button>
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button
+                className="review-back-button"
+                onClick={loadData}
+                disabled={loading}
+              >
+                {loading ? 'Loading...' : 'Refresh'}
+              </button>
+
+              <button
+                className="review-publish-button"
+                onClick={publishQuestions}
+                disabled={
+                  publishing ||
+                  loading ||
+                  draftCount === 0 ||
+                  !paperId ||
+                  questions.some(hasChanges)
+                }
+              >
+                {publishing
+                  ? 'Publishing...'
+                  : `Publish ${draftCount} Drafts`}
+              </button>
+            </div>
           </div>
 
           <div className="review-filter-bar">
@@ -430,13 +434,20 @@ export default function ReviewQuestions({ onNavigate, selectedPaper }) {
               <h3>No questions found</h3>
               <p>
                 {filter === 'all'
-                  ? 'There are currently no extracted questions for this paper.'
+                  ? 'No questions are currently returned by the questions endpoint. Processing may still be pending or extraction may not have run.'
                   : `There are no ${filter} questions for this paper.`}
               </p>
+              <button
+                className="review-empty-button"
+                onClick={loadData}
+                disabled={loading}
+              >
+                Check Again
+              </button>
             </div>
           ) : (
             <div className="review-list">
-              {visibleQuestions.map((question, index) => {
+              {visibleQuestions.map(question => {
                 const isDraft =
                   String(question.status).toLowerCase() === 'draft'
 
@@ -449,7 +460,7 @@ export default function ReviewQuestions({ onNavigate, selectedPaper }) {
                     <div className="review-card-header">
                       <div className="review-question-heading">
                         <span className="question-number">
-                          QUESTION {index + 1}
+                          QUESTION {question.originalIndex + 1}
                         </span>
 
                         {question.page_number && (

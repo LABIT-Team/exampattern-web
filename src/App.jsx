@@ -1,3 +1,4 @@
+﻿
 import { useEffect, useState } from 'react'
 
 import Dashboard from './instructor/pages/Dashboard'
@@ -41,7 +42,7 @@ function App() {
     setActivePage(page)
 
     if (page === 'review' && context) {
-      setSelectedPaper({
+      const paper = {
         ...context,
         id: context.id || context.paper_id,
         paper_id: context.paper_id || context.id,
@@ -50,10 +51,30 @@ function App() {
           selectedCourse?.course_id ||
           selectedCourse?.id ||
           null,
-      })
+      }
+
+      setSelectedPaper(paper)
+      console.log('Selected paper for review:', paper)
     } else if (page !== 'review' && context) {
       setSelectedCourse(context)
     }
+  }
+
+  const handleUploadComplete = (paper) => {
+    const normalizedPaper = {
+      ...paper,
+      id: paper.id || paper.paper_id,
+      paper_id: paper.paper_id || paper.id,
+      course_id:
+        paper.course_id ||
+        selectedCourse?.course_id ||
+        selectedCourse?.id ||
+        null,
+      upload_status: 'uploaded',
+    }
+
+    setSelectedPaper(normalizedPaper)
+    console.log('Upload completed. Selected paper:', normalizedPaper)
   }
 
   const handleLogout = async () => {
@@ -131,6 +152,8 @@ function App() {
         <UploadPaper
           onNavigate={handleNavigate}
           selectedCourse={selectedCourse}
+          selectedPaper={selectedPaper}
+          onUploadComplete={handleUploadComplete}
         />
       )}
 

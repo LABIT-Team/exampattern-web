@@ -1,3 +1,4 @@
+﻿
 import { useState } from 'react'
 import Sidebar from '../components/Sidebar'
 import { apiRequest } from '../../shared/api-client/api'
@@ -11,19 +12,30 @@ function getResponseData(response) {
   return response?.data
 }
 
-export default function UploadPaper({ onNavigate, selectedCourse }) {
+export default function UploadPaper({
+  onNavigate,
+  selectedCourse,
+  selectedPaper,
+  onUploadComplete,
+}) {
   const [selectedFile, setSelectedFile] = useState(null)
-  const [createdPaper, setCreatedPaper] = useState(null)
+  const [createdPaper, setCreatedPaper] = useState(selectedPaper || null)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
-  const [uploadMessage, setUploadMessage] = useState('')
+  const [uploadMessage, setUploadMessage] = useState(
+    selectedPaper?.upload_status === 'uploaded'
+      ? 'PDF uploaded successfully. Awaiting processing.'
+      : ''
+  )
+
+  const activePaper = createdPaper || selectedPaper
 
   function handleFileChange(event) {
     const file = event.target.files?.[0]
 
     if (!file) return
 
-    if (createdPaper) {
+    if (activePaper) {
       setError(
         'A paper has already been created for this upload. Retry the existing upload instead of selecting another file.'
       )
@@ -68,7 +80,7 @@ export default function UploadPaper({ onNavigate, selectedCourse }) {
       return
     }
 
-    if (createdPaper && createdPaper.course_id !== courseId) {
+    if (activePaper && activePaper.course_id !== courseId) {
       setError(
         'This paper belongs to another course. Please finish its upload before starting another paper.'
       )
@@ -80,7 +92,7 @@ export default function UploadPaper({ onNavigate, selectedCourse }) {
     setUploadMessage('Preparing exam paper...')
 
     try {
-      let paper = createdPaper
+      let paper = activePaper
 
       // Create the paper only once.
       if (!paper) {
@@ -108,6 +120,7 @@ export default function UploadPaper({ onNavigate, selectedCourse }) {
           id: created.id,
           paper_id: created.paper_id || created.id,
           course_id: created.course_id || courseId,
+          filename: created.filename || selectedFile.name,
         }
 
         setCreatedPaper(paper)
@@ -116,7 +129,7 @@ export default function UploadPaper({ onNavigate, selectedCourse }) {
       setUploadMessage('Requesting secure upload URL...')
 
       const urlResponse = await apiRequest(
-        `/papers/${encodeURIComponent(paper.id)}/upload-url`,
+        `/papers/${encodeURIComponent(paper.id || paper.paper_id)}/upload-url`,
         {
           method: 'POST',
           body: JSON.stringify({
@@ -148,6 +161,19 @@ export default function UploadPaper({ onNavigate, selectedCourse }) {
         )
       }
 
+      const completedPaper = {
+        ...paper,
+        id: paper.id || paper.paper_id,
+        paper_id: paper.paper_id || paper.id,
+        course_id: paper.course_id || courseId,
+        filename: selectedFile.name,
+        upload_status: 'uploaded',
+      }
+
+      setCreatedPaper(completedPaper)
+
+      onUploadComplete?.(completedPaper)
+
       setUploadMessage(
         'PDF uploaded successfully. Awaiting processing.'
       )
@@ -160,7 +186,9 @@ export default function UploadPaper({ onNavigate, selectedCourse }) {
   }
 
   const uploadComplete =
-    uploadMessage === 'PDF uploaded successfully. Awaiting processing.'
+    uploadMessage ===
+      'PDF uploaded successfully. Awaiting processing.' ||
+    selectedPaper?.upload_status === 'uploaded'
 
   return (
     <div className="dashboard-layout">
@@ -214,7 +242,7 @@ export default function UploadPaper({ onNavigate, selectedCourse }) {
                 disabled={
                   uploading ||
                   uploadComplete ||
-                  Boolean(createdPaper)
+                  Boolean(activePaper)
                 }
                 onClick={() => onNavigate('courses')}
               >
@@ -256,7 +284,7 @@ export default function UploadPaper({ onNavigate, selectedCourse }) {
                 disabled={
                   uploading ||
                   uploadComplete ||
-                  Boolean(createdPaper)
+                  Boolean(activePaper)
                 }
                 hidden
               />
@@ -271,14 +299,20 @@ export default function UploadPaper({ onNavigate, selectedCourse }) {
             </div>
           )}
 
-          {selectedFile && (
+          {(selectedFile || activePaper) && (
             <div className="selected-file">
               <div>
-                <strong>{selectedFile.name}</strong>
+                <strong>
+                  {selectedFile?.name ||
+                    activePaper?.filename ||
+                    'Previously uploaded paper'}
+                </strong>
 
-                <p>
-                  {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB
-                </p>
+                {selectedFile && (
+                  <p>
+                    {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB
+                  </p>
+                )}
               </div>
 
               <span className="file-ready">
@@ -291,11 +325,13 @@ export default function UploadPaper({ onNavigate, selectedCourse }) {
             <div className="upload-notice" role="status">
               <strong>{uploadMessage}</strong>
 
-              {uploadComplete && createdPaper && (
+              {uploadComplete && activePaper && (
                 <>
-                  <p>Paper ID: {createdPaper.id}</p>
+                  <p>
+                    Paper ID: {activePaper.id || activePaper.paper_id}
+                  </p>
 
-                  <p>Course ID: {createdPaper.course_id}</p>
+                  <p>Course ID: {activePaper.course_id}</p>
 
                   <p>
                     The PDF has been uploaded successfully. Its extraction
@@ -332,7 +368,7 @@ export default function UploadPaper({ onNavigate, selectedCourse }) {
               ? 'Uploading...'
               : uploadComplete
                 ? 'Upload Complete'
-                : createdPaper
+                : activePaper
                   ? 'Retry Upload'
                   : 'Continue to Upload'}
           </button>
